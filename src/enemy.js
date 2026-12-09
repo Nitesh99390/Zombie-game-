@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { resolveClips } from './assets.js';
 import { rand, damp, shortestAngle, rayCylinder, raySphere } from './mathx.js';
 
