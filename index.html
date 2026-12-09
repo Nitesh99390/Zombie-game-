@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05070c" />
+<title>Nightfall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<div id="app"></div>
+<div id="fx-vignette"></div>
+<div id="fx-damage"></div>
+<div id="fx-flash"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hide">
+  <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+  <div id="hitmarker"></div>
+
+  <div id="hud-top">
+    <div class="chip"><span class="k">WAVE</span><span class="v" id="v-wave">1</span></div>
+    <div class="chip"><span class="k">LEFT</span><span class="v" id="v-enemies">0</span></div>
+    <div class="chip"><span class="k">SCORE</span><span class="v" id="v-score">0</span></div>
+    <div class="chip combo hide" id="v-combo-wrap"><span class="k">COMBO</span><span class="v" id="v-combo">x1</span></div>
+  </div>
+
+  <div id="hud-health">
+    <svg viewBox="0 0 24 24" class="ic"><path d="M12 21s-7.5-4.6-9.3-9.2A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.3 5.4C19.5 16.4 12 21 12 21z"/></svg>
+    <div class="bar"><div id="health-fill"></div></div>
+    <span id="v-health">120</span>
+  </div>
+
+  <div id="hud-ammo">
+    <div class="gun" id="v-gunname">SR-9 CARBINE</div>
+    <div class="nums"><span id="v-ammo">30</span><em>/<span id="v-reserve">180</span></em></div>
+    <div class="reload hide" id="v-reload"><div class="rbar"><i id="reload-fill"></i></div>RELOADING</div>
+  </div>
+
+  <div id="banner"><div class="big" id="banner-big"></div><div class="sub" id="banner-sub"></div></div>
+  <div id="toast"></div>
+  <div id="stats" class="hide"></div>
+  <button id="btn-pause" class="icon-btn" aria-label="Pause">
+    <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  </button>
+</div>
+
+<!-- ============ TOUCH CONTROLS ============ -->
+<div id="touch" class="hide">
+  <div id="stick-zone"></div>
+  <div id="stick" class="hide"><div id="stick-nub"></div></div>
+  <div id="look-zone"></div>
+  <button id="btn-fire" class="tbtn fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke-width="2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke-width="2"/></svg></button>
+  <button id="btn-reload" class="tbtn small"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke-width="2.2"/><path d="M20 3v5h-5" fill="none" stroke-width="2.2"/></svg></button>
+  <button id="btn-melee" class="tbtn small"><svg viewBox="0 0 24 24"><path d="M3 21l7-7M14 4l6 6-3 3-6-6z" fill="none" stroke-width="2.2"/></svg></button>
+  <button id="btn-auto" class="tbtn tiny on">AUTO</button>
+</div>
+
+<!-- ============ SCREENS ============ -->
+<div id="screen-load" class="screen">
+  <div class="logo">NIGHTFALL</div>
+  <div class="loadbar"><i id="load-fill"></i></div>
+  <div class="loadtxt" id="load-txt">LOADING DISTRICT 9</div>
+</div>
+
+<div id="screen-menu" class="screen hide">
+  <div class="logo">NIGHTFALL</div>
+  <div class="tagline">ZOMBIE SURVIVAL · DISTRICT 9</div>
+  <p class="blurb">Six waves. One intersection. The dead do not stop coming, and reinforcements are not on the way.</p>
+  <div class="opts">
+    <div class="opt"><span>Quality</span><div class="seg" id="opt-quality">
+      <button data-v="low">Low</button><button data-v="medium" class="sel">Medium</button><button data-v="high">High</button>
+    </div></div>
+    <div class="opt"><span>Aim assist</span><div class="seg" id="opt-assist">
+      <button data-v="0">Off</button><button data-v="1" class="sel">Normal</button><button data-v="2">Strong</button>
+    </div></div>
+    <div class="opt"><span>Look sensitivity</span><input type="range" id="opt-sens" min="40" max="260" value="130" /></div>
+  </div>
+  <button class="cta" id="btn-play">DEPLOY</button>
+  <div class="hint" id="menu-hint">Left thumb to move · right thumb to aim · FIRE to shoot</div>
+</div>
+
+<div id="screen-pause" class="screen hide">
+  <h2>PAUSED</h2>
+  <div class="opts">
+    <div class="opt"><span>Look sensitivity</span><input type="range" id="opt-sens2" min="40" max="260" value="130" /></div>
+    <div class="opt"><span>Quality</span><div class="seg" id="opt-quality2">
+      <button data-v="low">Low</button><button data-v="medium" class="sel">Medium</button><button data-v="high">High</button>
+    </div></div>
+  </div>
+  <button class="cta" id="btn-resume">RESUME</button>
+  <button class="cta ghost" id="btn-quit">ABANDON RUN</button>
+</div>
+
+<div id="screen-over" class="screen hide">
+  <h2 id="over-title">YOU DIED</h2>
+  <div class="tagline" id="over-tag">DISTRICT 9 OVERRUN</div>
+  <div class="scoreboard">
+    <div><em id="s-wave">1</em><span>WAVE</span></div>
+    <div><em id="s-kills">0</em><span>KILLS</span></div>
+    <div><em id="s-head">0</em><span>HEADSHOTS</span></div>
+    <div><em id="s-acc">0%</em><span>ACCURACY</span></div>
+    <div class="wide"><em id="s-score">0</em><span>SCORE</span></div>
+  </div>
+  <button class="cta" id="btn-retry">REDEPLOY</button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

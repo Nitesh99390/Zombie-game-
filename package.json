@@ -1,0 +1,24 @@
+{
+  "name": "nightfall-zombie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/prepare-assets.mjs && vite build",
+    "preview": "vite preview --host",
+    "assets": "node scripts/prepare-assets.mjs",
+    "android:init": "cap add android && node scripts/patch-android.mjs",
+    "android:sync": "cap sync android && node scripts/patch-android.mjs",
+    "android:apk": "npm run build && npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "vite": "^5.4.8"
+  }
+}

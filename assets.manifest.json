@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "file": "zombie.glb",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/models/gltf/RobotExpressive/RobotExpressive.glb",
+      "note": "Rigged humanoid with Walking/Running/Punch/Death clips. Replace with Quaternius zombie GLB for final art.",
+      "required": false
+    },
+    {
+      "file": "runner.glb",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/models/gltf/Soldier.glb",
+      "note": "Second enemy silhouette (Idle/Walk/Run clips).",
+      "required": false
+    },
+    {
+      "file": "weapon.glb",
+      "url": "",
+      "note": "Optional first-person rifle. Empty = procedural rifle viewmodel.",
+      "required": false
+    }
+  ]
+}

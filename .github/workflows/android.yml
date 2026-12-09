@@ -1,0 +1,80 @@
+name: Build Nightfall APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Download and validate game assets
+        run: npm run assets
+
+      - name: Build web game
+        run: npx vite build
+
+      - name: Create Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          node scripts/patch-android.mjs
+
+      - name: Make Gradle executable
+        run: chmod +x android/gradlew
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Nightfall-debug.apk
+
+      - name: Publish APK to GitHub Release (No 500MB Quota Limit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest release/Nightfall-debug.apk --clobber
+          else
+            gh release create latest release/Nightfall-debug.apk --title "Nightfall Latest APK" --notes "Auto-built Nightfall Android APK"
+          fi
+
+      - name: Upload APK Artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nightfall-Android-APK
+          path: release/Nightfall-debug.apk
+          if-no-files-found: error
+          retention-days: 3

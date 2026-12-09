@@ -1,0 +1,13 @@
+{
+  "appId": "com.orimind.nightfall",
+  "appName": "Nightfall",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#05070cff",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
