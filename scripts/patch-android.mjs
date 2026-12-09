@@ -7,17 +7,26 @@ const pkg = cfg.appId;
 const androidDir = path.join(root, 'android');
 if (!existsSync(androidDir)) { console.log('[patch] no android/ folder, run: npx cap add android'); process.exit(0); }
 
-// --- 1. Manifest: landscape + config changes + large heap
+// --- 1. Manifest: landscape + large heap (avoid duplicate attributes)
 const manifestPath = path.join(androidDir, 'app', 'src', 'main', 'AndroidManifest.xml');
 let xml = readFileSync(manifestPath, 'utf8');
 if (!xml.includes('android:screenOrientation')) {
   xml = xml.replace(
     /(<activity[^>]*android:name="\.?MainActivity")/,
-    '$1\n            android:screenOrientation="sensorLandscape"\n            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"'
+    '$1\n            android:screenOrientation="sensorLandscape"'
+  );
+}
+if (!xml.includes('android:configChanges')) {
+  xml = xml.replace(
+    /(<activity[^>]*android:name="\.?MainActivity")/,
+    '$1\n            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"'
   );
 }
 if (!xml.includes('android:largeHeap')) {
-  xml = xml.replace(/(<application[^>]*)/, '$1\n        android:largeHeap="true"\n        android:hardwareAccelerated="true"');
+  xml = xml.replace(/(<application\b)/, '$1\n        android:largeHeap="true"');
+}
+if (!xml.includes('android:hardwareAccelerated')) {
+  xml = xml.replace(/(<application\b)/, '$1\n        android:hardwareAccelerated="true"');
 }
 writeFileSync(manifestPath, xml);
 console.log('[patch] AndroidManifest.xml updated');
